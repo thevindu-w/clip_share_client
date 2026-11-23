@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">ClipShare</string>
     <string name="btnImgTxt">Image</string>
     <string name="btnTxt">Text</string>

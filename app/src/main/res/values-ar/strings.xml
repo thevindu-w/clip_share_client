@@ -12,6 +12,7 @@
     <string name="channel_name">تقدّم نقل الملفات</string>
     <string name="channel_description">تقدّم رفع وتنزيل الملفات</string>
     <plurals name="filesSelectedTxt">
+        <item quantity="zero" />
         <item quantity="one">تم اختيار ملف واحد. اضغط زر إرسال الملف.</item>
         <item quantity="two">تم اختيار ملفين. اضغط زر إرسال الملف.</item>
         <item quantity="few">تم اختيار %d ملفات. اضغط زر إرسال الملف.</item>
