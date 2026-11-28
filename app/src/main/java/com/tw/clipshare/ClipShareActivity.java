@@ -26,6 +26,7 @@ package com.tw.clipshare;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ClipData;
@@ -1142,6 +1143,7 @@ public class ClipShareActivity extends AppCompatActivity {
   private boolean needsPermission(String... permissions) {
     String[] temp = new String[permissions.length];
     int cnt = 0;
+    boolean reqStorage = false;
     for (String perm : permissions) {
       if (Build.VERSION.SDK_INT > Build.VERSION_CODES.Q
           && Manifest.permission.WRITE_EXTERNAL_STORAGE.equals(perm)) continue;
@@ -1150,10 +1152,27 @@ public class ClipShareActivity extends AppCompatActivity {
       if (ContextCompat.checkSelfPermission(ClipShareActivity.this, perm)
           == PackageManager.PERMISSION_GRANTED) continue;
       temp[cnt++] = perm;
+      if (!reqStorage) reqStorage = Manifest.permission.WRITE_EXTERNAL_STORAGE.equals(perm);
     }
     if (cnt == 0) return false;
     String[] reqPermissions = Arrays.copyOf(temp, cnt);
-    ActivityCompat.requestPermissions(ClipShareActivity.this, reqPermissions, 0);
+
+    if (!(reqStorage
+        && ActivityCompat.shouldShowRequestPermissionRationale(
+            this, Manifest.permission.WRITE_EXTERNAL_STORAGE))) {
+      ActivityCompat.requestPermissions(ClipShareActivity.this, reqPermissions, 0);
+      return true;
+    }
+    new AlertDialog.Builder(this)
+        .setTitle(R.string.permission_needed)
+        .setMessage(R.string.storage_permission_required)
+        .setPositiveButton(
+            R.string.ok,
+            (dialog, which) ->
+                ActivityCompat.requestPermissions(ClipShareActivity.this, reqPermissions, 0))
+        .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
+        .create()
+        .show();
     return true;
   }
 

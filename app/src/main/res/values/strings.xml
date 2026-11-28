@@ -127,6 +127,11 @@
     <string name="unknown">unknown</string>
     <string name="invalid_name">Invalid server name</string>
     <string name="scan_names">Fetch server names with scan</string>
+    <string name="permission_needed">Permission Needed</string>
+    <string name="ok">OK</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="storage_permission_required">This app needs storage permission to save the files.</string>
+    <string name="overlay_permission_required">This app needs permission to display over other apps to access the clipboard while in the background. Please enable this permission in the next screen.</string>
     <plurals name="secs_left">
         <item quantity="one">%d sec left</item>
         <item quantity="other">%d secs left</item>

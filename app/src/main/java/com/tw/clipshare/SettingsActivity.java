@@ -26,6 +26,7 @@ package com.tw.clipshare;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -924,11 +925,21 @@ public class SettingsActivity extends AppCompatActivity {
       }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
           && !android.provider.Settings.canDrawOverlays(this)) {
-        Intent intent =
-            new Intent(
-                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:" + getPackageName()));
-        launcher.launch(intent);
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.permission_needed)
+            .setMessage(R.string.overlay_permission_required)
+            .setPositiveButton(
+                R.string.open_settings,
+                (dialog, which) -> {
+                  Intent intent =
+                      new Intent(
+                          android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                          Uri.parse("package:" + getPackageName()));
+                  launcher.launch(intent);
+                })
+            .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
+            .create()
+            .show();
       } else {
         startService(serviceClass);
       }
