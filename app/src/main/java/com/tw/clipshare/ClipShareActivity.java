@@ -585,7 +585,7 @@ public class ClipShareActivity extends AppCompatActivity {
                         executor.submit(
                             () -> {
                               try {
-                                String name = settings.getServerName(host.address);
+                                String name = settings.lookupServerName(host.address);
                                 if (name != null || !scan) {
                                   host.name = name;
                                   return;
@@ -724,7 +724,7 @@ public class ClipShareActivity extends AppCompatActivity {
       Settings settings = Settings.getInstance();
       if (!settings.getSaveServers()) return address;
       List<Host> savedServers = settings.getSavedServersList();
-      Host addrHost = new Host(address, settings.getServerName(address));
+      Host addrHost = new Host(address, settings.lookupServerName(address));
       int ind = savedServers.lastIndexOf(addrHost);
       if (ind == savedServers.size() - 1 && ind >= 0) return address;
       if (ind >= 0) savedServers.remove(addrHost);

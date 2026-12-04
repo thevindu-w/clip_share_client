@@ -96,6 +96,7 @@ public class SettingsActivity extends AppCompatActivity {
   private EditText editServerPort;
   private EditText editServerPortSecure;
   private EditText editServerPortUDP;
+  private EditText editServerName;
   private Spinner dropdownNightMode;
   private Settings settings;
   private Runnable pendingTask = null;
@@ -285,6 +286,7 @@ public class SettingsActivity extends AppCompatActivity {
     editServerPort.setText(String.valueOf(settings.getServerPort()));
     editServerPortSecure.setText(String.valueOf(settings.getServerPortSecure()));
     editServerPortUDP.setText(String.valueOf(settings.getServerPortUDP()));
+    editServerName.setText(settings.getServerName());
     dropdownNightMode.setSelection(THEMES.indexOf(settings.getNightMode()));
   }
 
@@ -579,6 +581,7 @@ public class SettingsActivity extends AppCompatActivity {
     this.editServerPort = findViewById(R.id.editServerPort);
     this.editServerPortSecure = findViewById(R.id.editServerPortSecure);
     this.editServerPortUDP = findViewById(R.id.editServerPortUDP);
+    this.editServerName = findViewById(R.id.editServerName);
     this.dropdownNightMode = findViewById(R.id.nightModeSpinner);
 
     expandBlock(R.id.autoSendLayout, R.id.expandAutoSendBtn);
@@ -787,9 +790,24 @@ public class SettingsActivity extends AppCompatActivity {
     editServerPort.setOnFocusChangeListener(portChangeListener);
     editServerPortSecure.setOnFocusChangeListener(portChangeListener);
     editServerPortUDP.setOnFocusChangeListener(portChangeListener);
+    editServerName.setOnFocusChangeListener(
+        (view, hasFocus) -> {
+          if (!hasFocus) {
+            String newName = editServerName.getText().toString();
+            settings.setServerName(newName);
+            String name = settings.getServerName();
+            if (!newName.equals(name)) {
+              Toast.makeText(SettingsActivity.this, R.string.invalid_name, Toast.LENGTH_SHORT)
+                  .show();
+              editServerName.setText(name);
+            }
+          }
+        });
+
     editServerPort.setText(String.valueOf(settings.getServerPort()));
     editServerPortSecure.setText(String.valueOf(settings.getServerPortSecure()));
     editServerPortUDP.setText(String.valueOf(settings.getServerPortUDP()));
+    editServerName.setText(settings.getServerName());
 
     dropdownNightMode.setOnItemSelectedListener(
         new AdapterView.OnItemSelectedListener() {

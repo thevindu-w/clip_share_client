@@ -69,6 +69,7 @@ public class Settings implements Serializable {
   private int serverPort;
   private int serverPortSecure;
   private int serverPortUDP;
+  private String serverName;
   @AppCompatDelegate.NightMode private int nightMode;
 
   private Settings() {
@@ -100,6 +101,7 @@ public class Settings implements Serializable {
     this.serverPort = 4337;
     this.serverPortSecure = 4338;
     this.serverPortUDP = 4337;
+    this.serverName = "";
     this.nightMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
   }
 
@@ -360,6 +362,15 @@ public class Settings implements Serializable {
     } catch (Exception ignored) {
     }
 
+    // Set serverName
+    try {
+      Object attributeO = map.get("serverName");
+      if (attributeO instanceof String value) {
+        if (isValidServerName(value)) settings.serverName = value;
+      }
+    } catch (Exception ignored) {
+    }
+
     // Set nightMode
     try {
       Object value = map.get("nightMode");
@@ -416,6 +427,7 @@ public class Settings implements Serializable {
       map.put("serverPort", this.serverPort);
       map.put("serverPortSecure", this.serverPortSecure);
       map.put("serverPortUDP", this.serverPortUDP);
+      map.put("serverName", this.serverName);
       map.put("nightMode", this.nightMode);
     } catch (Exception ignored) {
     }
@@ -468,6 +480,7 @@ public class Settings implements Serializable {
         INSTANCE.serverPort = strSet.serverPort;
         INSTANCE.serverPortSecure = strSet.serverPortSecure;
         INSTANCE.serverPortUDP = strSet.serverPortUDP;
+        INSTANCE.serverName = strSet.serverName;
         INSTANCE.nightMode = strSet.nightMode;
       } catch (Exception ignored) {
       }
@@ -485,6 +498,17 @@ public class Settings implements Serializable {
       }
     }
     return INSTANCE;
+  }
+
+  private static boolean isValidServerName(String name) {
+    if (name == null || name.isEmpty()) return true;
+    if (name.length() >= 256) return false;
+    for (char c : name.toCharArray()) {
+      if (c == '=' || c < ' ' || c > '~') {
+        return false;
+      }
+    }
+    return true;
   }
 
   public static boolean isIsSettingsLoaded() {
@@ -609,12 +633,16 @@ public class Settings implements Serializable {
     return serverPortUDP;
   }
 
+  public String getServerName() {
+    return this.serverName;
+  }
+
   @AppCompatDelegate.NightMode
   public int getNightMode() {
     return nightMode;
   }
 
-  public String getServerName(String address) {
+  public String lookupServerName(String address) {
     return serverNameMap.getOrDefault(address, null);
   }
 
@@ -741,6 +769,10 @@ public class Settings implements Serializable {
 
   public void setServerPortUDP(int port) {
     this.serverPortUDP = port;
+  }
+
+  public void setServerName(String name) {
+    if (isValidServerName(name)) this.serverName = name == null ? "" : name;
   }
 
   public void setNightMode(@AppCompatDelegate.NightMode int nightMode) {

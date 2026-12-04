@@ -47,6 +47,7 @@ import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLSocket;
 
 public class ServerService extends Service {
@@ -271,6 +272,25 @@ public class ServerService extends Service {
     utils.finish();
   }
 
+  private void sendInfo(SocketConnection connection, byte proto) throws IOException {
+    try {
+      byte[] method_ack = {1};
+      if (connection.send(method_ack)) return;
+      String payload = "clip_share";
+      if (proto >= 4 && !"".equals(settings.getServerName()))
+        payload += "\nserver_name=" + settings.getServerName();
+      byte[] buf = payload.getBytes(StandardCharsets.UTF_8);
+      if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+      sendSize(connection, buf.length);
+      if (connection.send(buf)) return;
+      if (proto >= 4) {
+        byte[] ack = new byte[1];
+        connection.receive(ack);
+      }
+    } catch (Exception ignored) {
+    }
+  }
+
   private void handleConnection(SocketConnection connection) throws InterruptedException {
     try {
       final int min_proto = 3;
@@ -298,6 +318,7 @@ public class ServerService extends Service {
       if (method == 1 && settings.getServerGetEnabled()) sendText(connection, proto);
       else if (method == 2) receiveText(connection, proto);
       else if (method == 4) receiveFiles(connection, proto);
+      else if (method == 125) sendInfo(connection, proto);
       else {
         buf[0] = 4;
         connection.send(buf);
@@ -415,7 +436,13 @@ public class ServerService extends Service {
       startTCPServer();
     } catch (Exception ignored) {
     }
-    if (udpService != null) udpService.shutdownNow();
+    if (udpService != null) {
+      try {
+        udpService.shutdownNow();
+        udpService.awaitTermination(2100, TimeUnit.MILLISECONDS);
+      } catch (Exception ignored) {
+      }
+    }
     stopForeground(STOP_FOREGROUND_REMOVE);
   }
 
