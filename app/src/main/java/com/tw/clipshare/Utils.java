@@ -35,16 +35,21 @@ import java.io.InputStream;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.ProtocolException;
+import java.util.regex.Pattern;
 
 public class Utils {
   public static final byte PROTOCOL_SUPPORTED = 1;
   public static final byte PROTOCOL_OBSOLETE = 2;
   public static final byte PROTOCOL_UNKNOWN = 3;
+  private static final Pattern IPv4Pattern =
+      Pattern.compile("^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)(\\.(?!$)|$)){4}$");
+  private static final Pattern hostNamePattern =
+      Pattern.compile("^[A-Za-z0-9](?:[\\x20-\\x7e]*[\\x21-\\x7e])?$");
 
   public static boolean isValidIP(String str) {
     try {
       if (str == null) return false;
-      if (str.matches("^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)(\\.(?!$)|$)){4}$")) return true;
+      if (IPv4Pattern.matcher(str).matches()) return true;
       if (!str.contains(":")) return false;
       //noinspection ResultOfMethodCallIgnored
       Inet6Address.getByName(str);
@@ -57,7 +62,7 @@ public class Utils {
   public static boolean isValidHostName(String name) {
     try {
       if (name == null || name.isEmpty() || name.length() > 256) return false;
-      return name.matches("^[A-Za-z0-9](?:[\\x20-\\x7e]*[\\x21-\\x7e])?$");
+      return hostNamePattern.matcher(name).matches();
     } catch (Exception ignored) {
     }
     return false;

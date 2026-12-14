@@ -61,6 +61,7 @@ import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class ClipShareActivity extends AppCompatActivity {
@@ -71,6 +72,7 @@ public class ClipShareActivity extends AppCompatActivity {
   private static final byte GET_IMAGE = 5;
   private static final byte GET_COPIED_IMAGE = 6;
   private static final byte GET_SCREENSHOT = 7;
+  private static final Pattern URLPattern = Pattern.compile("^[a-z]{1,12}://.*$");
   static volatile String lastAddress = null;
   public TextView output;
   private EditText editAddress;
@@ -893,7 +895,7 @@ public class ClipShareActivity extends AppCompatActivity {
   }
 
   private void checkURL(String url) {
-    if (!url.matches("^[a-z]{1,12}://.*$")) {
+    if (!URLPattern.matcher(url).matches()) {
       url = "http://" + url;
     }
     if (Patterns.WEB_URL.matcher(url).matches()) {
