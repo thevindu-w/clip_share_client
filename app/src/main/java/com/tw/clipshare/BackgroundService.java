@@ -33,13 +33,15 @@ import android.os.IBinder;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import com.tw.clipshare.platformUtils.AndroidUtils;
+import com.tw.clipshare.platformUtils.FSUtils;
 import com.tw.clipshare.protocol.Proto;
+import com.tw.clipshare.protocol.ProtoV4;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class BackgroundService extends Service {
-  private static final int GET_TEXT = 1;
+  private static final int GET_DATA = 1;
   private static final int SEND_TEXT = 2;
   private static volatile boolean running = false;
   private static volatile int command;
@@ -67,9 +69,9 @@ public class BackgroundService extends Service {
       PendingIntent pendingIntentStop =
           PendingIntent.getBroadcast(ctx, 0, intentStop, PendingIntent.FLAG_IMMUTABLE);
       Intent intentGet = new Intent(ctx, EventReceiver.class);
-      intentGet.putExtra("command", GET_TEXT);
+      intentGet.putExtra("command", GET_DATA);
       PendingIntent pendingIntentGet =
-          PendingIntent.getBroadcast(ctx, GET_TEXT, intentGet, PendingIntent.FLAG_IMMUTABLE);
+          PendingIntent.getBroadcast(ctx, GET_DATA, intentGet, PendingIntent.FLAG_IMMUTABLE);
       Intent intentSend = new Intent(ctx, EventReceiver.class);
       intentSend.putExtra("command", SEND_TEXT);
       PendingIntent pendingIntentSend =
@@ -105,35 +107,39 @@ public class BackgroundService extends Service {
       synchronized (LOCK) {
         LOCK.wait();
       }
-      if (command == GET_TEXT) getText();
+      if (command == GET_DATA) getData();
       else if (command == SEND_TEXT) sendText();
     }
     stopForeground(STOP_FOREGROUND_REMOVE);
   }
 
-  private void getText() {
+  private void getData() {
     if (ClipShareActivity.lastAddress == null) return;
     ExecutorService executorService = Executors.newSingleThreadExecutor();
     Runnable runnable =
         () -> {
           try {
-            AndroidUtils utils = new AndroidUtils(getApplicationContext(), null);
+            FSUtils utils = new FSUtils(getApplicationContext());
             Proto proto = Utils.getProtoWrapper(ClipShareActivity.lastAddress, utils);
             if (proto == null) {
               utils.showToast(getString(R.string.couldnt_connect));
               return;
             }
-            boolean status = proto.getText();
+            boolean status;
+            if (proto instanceof ProtoV4 protoV4) status = protoV4.getAny();
+            else status = proto.getText();
             proto.close();
             String text = null;
             if (status) text = proto.dataContainer.getString();
             if (text == null) {
-              utils.showToast(getString(R.string.couldnt_get_text));
+              if (proto.dataContainer.getFiles() == null)
+                utils.showToast(getString(R.string.couldnt_get_text));
+              else utils.vibrate();
               return;
             }
             synchronized (TEXT_LOCK) {
               copiedText = text;
-              command = GET_TEXT;
+              command = GET_DATA;
             }
             Intent intent = new Intent(this, InvisibleActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -183,7 +189,7 @@ public class BackgroundService extends Service {
   }
 
   public static void doUIOperation(AndroidUtils utils) {
-    if (command == GET_TEXT) {
+    if (command == GET_DATA) {
       String text;
       synchronized (TEXT_LOCK) {
         text = copiedText;

@@ -70,6 +70,10 @@ public class ProtoV4 extends Proto {
     return this.protoMethods.v4_getScreenshot(display);
   }
 
+  public boolean getAny() {
+    return this.protoMethods.v4_getAny();
+  }
+
   @Override
   public String checkInfo() {
     return this.protoMethods.v1_checkInfo();

@@ -51,6 +51,7 @@ public final class ProtoMethods {
   private static final byte GET_IMAGE = 5;
   private static final byte GET_COPIED_IMAGE = 6;
   private static final byte GET_SCREENSHOT = 7;
+  private static final byte GET_ANY = 124;
   private static final byte INFO = 125;
 
   private static final byte STATUS_OK = 1;
@@ -78,6 +79,10 @@ public final class ProtoMethods {
     if (methodInit(GET_TEXT)) {
       return false;
     }
+    return getTextImpl();
+  }
+
+  boolean getTextImpl() {
     String data = readString(MAX_TEXT_LENGTH);
     if (data == null) return false;
     dataContainer.setData(data);
@@ -155,6 +160,10 @@ public final class ProtoMethods {
     if (methodInit(method)) {
       return false;
     }
+    return getImageImpl(method, display, fsUtils);
+  }
+
+  private boolean getImageImpl(byte method, int display, FSUtils fsUtils) {
     if (method == GET_SCREENSHOT && selectDisplay(display)) return false;
     long fileSize;
     try {
@@ -221,6 +230,14 @@ public final class ProtoMethods {
       if (methodInit(GET_FILE)) {
         return false;
       }
+      return getFilesImpl(version, fsUtils);
+    } catch (Exception ignored) {
+      return false;
+    }
+  }
+
+  private boolean getFilesImpl(int version, FSUtils fsUtils) {
+    try {
       long fileCnt = readSize();
       boolean status = true;
       for (long fileNum = 0; fileNum < fileCnt && isRunning; fileNum++) {
@@ -428,6 +445,40 @@ public final class ProtoMethods {
 
   boolean v4_getScreenshot(int display) {
     if (!v3_getScreenshot(display)) return false;
+    return sendAck();
+  }
+
+  boolean v4_getAny() {
+    if (!(this.utils instanceof FSUtils fsUtils)) return false;
+    if (methodInit(GET_ANY)) {
+      return false;
+    }
+    byte[] buf = new byte[1];
+    if (this.socketConnection.receive(buf)) {
+      return false;
+    }
+    byte method = buf[0];
+    switch (method) {
+      case 1:
+        {
+          if (!getTextImpl()) return false;
+          break;
+        }
+      case 2:
+        {
+          if (!getFilesImpl(4, fsUtils)) return false;
+          break;
+        }
+      case 3:
+        {
+          if (!getImageImpl(GET_IMAGE, 0, fsUtils)) return false;
+          break;
+        }
+      default:
+        {
+          return false;
+        }
+    }
     return sendAck();
   }
 
