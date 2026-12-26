@@ -437,6 +437,7 @@ public class Settings implements Serializable {
   }
 
   public static void loadInstance(String data) {
+    if (isSettingsLoaded) return;
     if (Settings.INSTANCE == null) {
       synchronized (Settings.LOCK) {
         if (Settings.INSTANCE == null) {

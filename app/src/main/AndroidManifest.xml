@@ -45,10 +45,18 @@
             android:theme="@style/Theme.ClipShare"
             android:label="Settings" />
         <activity
-            android:name="com.tw.clipshare.InvisibleActivity"
-            android:label="Overlay"
+            android:name="com.tw.clipshare.BackgroundActivity"
+            android:label="Background Share"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"
-            android:configChanges="orientation|keyboardHidden" />
+            android:configChanges="orientation|keyboardHidden"
+            android:autoRemoveFromRecents="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+            </intent-filter>
+        </activity>
 
         <service
             android:name="com.tw.clipshare.FileService"

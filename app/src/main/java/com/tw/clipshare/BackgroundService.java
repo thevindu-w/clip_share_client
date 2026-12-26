@@ -141,9 +141,9 @@ public class BackgroundService extends Service {
               copiedText = text;
               command = GET_DATA;
             }
-            Intent intent = new Intent(this, InvisibleActivity.class);
+            Intent intent = new Intent(this, BackgroundActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-            InvisibleActivity.setIsServer(false);
+            BackgroundActivity.setIsServer(false);
             startActivity(intent);
             utils.vibrate();
           } catch (Exception ignored) {
@@ -180,9 +180,9 @@ public class BackgroundService extends Service {
         };
     executorService.submit(sendClip);
     try {
-      Intent intent = new Intent(this, InvisibleActivity.class);
+      Intent intent = new Intent(this, BackgroundActivity.class);
       intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-      InvisibleActivity.setIsServer(false);
+      BackgroundActivity.setIsServer(false);
       startActivity(intent);
     } catch (Exception ignored) {
     }

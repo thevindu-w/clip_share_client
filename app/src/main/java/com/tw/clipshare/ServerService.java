@@ -160,13 +160,13 @@ public class ServerService extends Service {
               container.notifyAll();
             }
           });
-      Intent intent = new Intent(this, InvisibleActivity.class);
+      Intent intent = new Intent(this, BackgroundActivity.class);
       intent.setFlags(
           Intent.FLAG_ACTIVITY_CLEAR_TASK
               | Intent.FLAG_ACTIVITY_NEW_TASK
               | Intent.FLAG_ACTIVITY_NO_ANIMATION
               | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
-      InvisibleActivity.setIsServer(true);
+      BackgroundActivity.setIsServer(true);
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         ActivityOptions options = ActivityOptions.makeBasic();
         options.setPendingIntentBackgroundActivityStartMode(
@@ -213,13 +213,13 @@ public class ServerService extends Service {
 
     try {
       pendingOperations.put((AndroidUtils utils) -> utils.setClipboardText(text));
-      Intent intent = new Intent(this, InvisibleActivity.class);
+      Intent intent = new Intent(this, BackgroundActivity.class);
       intent.setFlags(
           Intent.FLAG_ACTIVITY_CLEAR_TASK
               | Intent.FLAG_ACTIVITY_NEW_TASK
               | Intent.FLAG_ACTIVITY_NO_ANIMATION
               | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
-      InvisibleActivity.setIsServer(true);
+      BackgroundActivity.setIsServer(true);
       if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         ActivityOptions options = ActivityOptions.makeBasic();
